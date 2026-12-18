@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      IMAGE: ${{ vars.DOCKERHUB_USERNAME }}/task-manager
+      IMAGE: ${laghbarjawad}/task-manager
 
     steps:
       - name: Récupérer le code
@@ -60,7 +60,7 @@ jobs:
       - name: Se connecter au registry
         run: |
           echo "$DOCKERHUB_TOKEN" |
-            docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+            docker login -u "laghbarjawad" --password-stdin
         env:
           DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
