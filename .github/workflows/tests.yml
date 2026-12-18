@@ -1,4 +1,4 @@
-name: Tests et build
+name: Pipeline CI/CD
 
 on:
   push:
@@ -30,3 +30,40 @@ jobs:
         with:
           name: task-manager-web
           path: dist/
+
+  publier:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    env:
+      IMAGE: ${{ vars.DOCKERHUB_USERNAME }}/task-manager
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Récupérer l'artefact du build
+        uses: actions/download-artifact@v8
+        with:
+          name: task-manager-web
+          path: dist/
+
+      - name: Lire la version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Construire l'image
+        run: docker build -t "$IMAGE:$VERSION" .
+
+      - name: Se connecter au registry
+        run: |
+          echo "$DOCKERHUB_TOKEN" |
+            docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+        env:
+          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Publier l'image
+        run: docker push "$IMAGE:$VERSION"
