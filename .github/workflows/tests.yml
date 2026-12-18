@@ -1,3 +1,4 @@
+
 name: Pipeline CI/CD
 
 on:
@@ -37,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      IMAGE: ${laghbarjawad}/task-manager
+      IMAGE: ${{ vars.DOCKERHUB_USERNAME }}/task-manager
 
     steps:
       - name: Récupérer le code
@@ -60,7 +61,7 @@ jobs:
       - name: Se connecter au registry
         run: |
           echo "$DOCKERHUB_TOKEN" |
-            docker login -u "laghbarjawad" --password-stdin
+            docker login -u "$DOCKERHUB_USERNAME" --password-stdin
         env:
           DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
